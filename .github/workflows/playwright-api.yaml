@@ -1,0 +1,36 @@
+
+name: Playwright Python API Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch: # Allows you to trigger the test run manually from GitHub
+
+jobs:
+  test:
+    name: Run API Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11' # Change to your preferred stable Python version
+
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    # API tests don't require heavy browser binaries, but we still need core system dependencies.
+    - name: Ensure Playwright is installed
+      run: python -m playwright install --with-deps
+
+    - name: Run Playwright API Tests
+      run: pytest tests/ -v
